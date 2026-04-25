@@ -1,0 +1,77 @@
+<main class="page">
+  <section class="panel form-panel">
+    <h1>Course Management System</h1>
+    <p class="subtitle">Angular 17 standalone client powered by HttpClient and RxJS.</p>
+
+    <form [formGroup]="courseForm" (ngSubmit)="addCourse()" class="course-form">
+      <label>
+        <span>Course Title</span>
+        <input type="text" formControlName="title" placeholder="ex: Advanced Angular" />
+      </label>
+
+      <label>
+        <span>Instructor</span>
+        <input type="text" formControlName="instructor" placeholder="ex: Jane Doe" />
+      </label>
+
+      <label>
+        <span>Duration</span>
+        <input type="text" formControlName="duration" placeholder="ex: 8 Weeks" />
+      </label>
+
+      <button type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Adding...' : 'Add Course' }}
+      </button>
+    </form>
+
+    @if (errorMessage) {
+      <p class="feedback error">{{ errorMessage }}</p>
+    }
+  </section>
+
+  <section class="panel list-panel">
+    <div class="list-header">
+      <h2>Available Courses</h2>
+      <button type="button" class="secondary" (click)="refreshCourses$.next()">Refresh</button>
+    </div>
+
+    @if (courses$ | async; as courses) {
+      @if (courses.length === 0) {
+        <p class="feedback">No courses found. Add your first course.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Title</th>
+                <th>Instructor</th>
+                <th>Duration</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (course of courses; track course.id) {
+                <tr>
+                  <td>{{ course.id }}</td>
+                  <td>{{ course.title }}</td>
+                  <td>{{ course.instructor }}</td>
+                  <td>{{ course.duration }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="danger"
+                      [disabled]="deletingCourseId === course.id"
+                      (click)="deleteCourse(course.id)">
+                      {{ deletingCourseId === course.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</main>
